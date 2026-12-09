@@ -17,3 +17,33 @@ CREATE TABLE IF NOT EXISTS producto (
     pagina_catalogo VARCHAR(20),
     activo BOOLEAN NOT NULL DEFAULT 1
 );
+
+CREATE TABLE IF NOT EXISTS pedido (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    clienta_id INT NOT NULL,
+    fecha_pedido DATE NOT NULL,
+    fecha_entrega DATE,
+    entregado BOOLEAN NOT NULL DEFAULT 0,
+    notas TEXT,
+    FOREIGN KEY (clienta_id) REFERENCES clienta(id)
+);
+
+CREATE TABLE IF NOT EXISTS detalle_pedido (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    pedido_id INT NOT NULL,
+    producto_id INT NOT NULL,
+    talla VARCHAR(10),
+    cantidad INT NOT NULL,
+    precio_unitario DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (pedido_id) REFERENCES pedido(id),
+    FOREIGN KEY (producto_id) REFERENCES producto(id)
+);
+
+CREATE TABLE IF NOT EXISTS abono (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    clienta_id INT NOT NULL,
+    monto DECIMAL(10,2) NOT NULL,
+    fecha DATE NOT NULL,
+    notas VARCHAR(200),
+    FOREIGN KEY (clienta_id) REFERENCES clienta(id)
+);
