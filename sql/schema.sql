@@ -11,12 +11,16 @@ CREATE TABLE IF NOT EXISTS clienta (
 
 CREATE TABLE IF NOT EXISTS producto (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    codigo VARCHAR(30) NOT NULL UNIQUE,
+    codigo VARCHAR(30) UNIQUE,
     nombre VARCHAR(100) NOT NULL,
-    precio DECIMAL(10,2) NOT NULL,
+    marca VARCHAR(50) NOT NULL,
+    categoria VARCHAR(50),
+    publico VARCHAR(20),
+    temporada VARCHAR(30),
+    precio DECIMAL(10,2) NOT NULL CHECK (precio > 0),
     pagina_catalogo VARCHAR(20),
     activo BOOLEAN NOT NULL DEFAULT 1
-);
+); 
 
 CREATE TABLE IF NOT EXISTS pedido (
     id INT AUTO_INCREMENT PRIMARY KEY,
