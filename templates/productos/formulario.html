@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo producto · PedidoClaro{% endblock %}
+{% block contenido %}
+<h1 class="h4 mb-3">Nuevo producto</h1>
+
+{% if errores %}
+<div class="alert alert-danger">
+  <ul class="mb-0">
+    {% for e in errores %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<form method="post">
+  <div class="mb-3">
+    <label for="nombre" class="form-label">Nombre *</label>
+    <input type="text" class="form-control" id="nombre" name="nombre"
+           maxlength="100" required value="{{ datos.nombre or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label for="marca" class="form-label">Marca *</label>
+    <select class="form-select" id="marca" name="marca" required>
+      <option value="">Elige una marca</option>
+      {% for m in marcas %}
+      <option value="{{ m }}" {% if datos.marca == m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+      <option value="__otra__" {% if datos.marca == '__otra__' %}selected{% endif %}>Otra…</option>
+    </select>
+    <input type="text" class="form-control mt-2" id="marca_otra" name="marca_otra"
+           maxlength="50" placeholder="Escribe la marca" value="{{ datos.marca_otra or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label for="precio" class="form-label">Precio *</label>
+    <input type="text" class="form-control" id="precio" name="precio"
+           inputmode="decimal" required placeholder="Ej. 1099.90" value="{{ datos.precio or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label for="codigo" class="form-label">Código del catálogo (opcional)</label>
+    <input type="text" class="form-control" id="codigo" name="codigo"
+           maxlength="30" value="{{ datos.codigo or '' }}">
+  </div>
+
+
+  <div class="mb-3">
+    <label for="categoria" class="form-label">Categoría (opcional)</label>
+    <input type="text" class="form-control" id="categoria" name="categoria"
+           maxlength="50" value="{{ datos.categoria or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label for="publico" class="form-label">Público (opcional)</label>
+    <select class="form-select" id="publico" name="publico">
+      <option value="">Sin especificar</option>
+      {% for p in publicos %}
+      <option value="{{ p }}" {% if datos.publico == p %}selected{% endif %}>{{ p|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label for="temporada" class="form-label">Temporada (opcional)</label>
+    <input type="text" class="form-control" id="temporada" name="temporada"
+           maxlength="30" value="{{ datos.temporada or '' }}">
+  </div>
+
+  
+
+  <button type="submit" class="btn btn-primary">Guardar</button>
+  <a href="{{ url_for('productos.lista') }}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+
+<script>
+  const selectMarca = document.getElementById("marca");
+  const campoOtra = document.getElementById("marca_otra");
+
+  function actualizarMarca() {
+    const esOtra = selectMarca.value === "__otra__";
+    campoOtra.style.display = esOtra ? "block" : "none";
+    campoOtra.required = esOtra;
+  }
+
+  selectMarca.addEventListener("change", actualizarMarca);
+  actualizarMarca();
+</script>
+{% endblock %}
