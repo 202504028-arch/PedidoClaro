@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Catálogo · PedidoClaro{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Catálogo</h1>
+  <a href="{{ url_for('productos.nuevo') }}" class="btn btn-primary">Nuevo producto</a>
+</div>
+
+{% if productos %}
+<ul class="list-group">
+  {% for p in productos %}
+  <li class="list-group-item d-flex justify-content-between">
+    <span>
+      {{ p.nombre }}
+      <small class="text-muted d-block">{{ p.marca }}{% if p.codigo %} · {{ p.codigo }}{% endif %}</small>
+    </span>
+    <span>${{ "%.2f"|format(p.precio) }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Aún no hay productos.</p>
+{% endif %}
+{% endblock %}
