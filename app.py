@@ -1,0 +1,17 @@
+from flask import Flask, redirect, url_for
+
+from config import SECRET_KEY
+from routes.clientas import clientas_bp
+
+app = Flask(__name__)
+app.secret_key = SECRET_KEY
+app.register_blueprint(clientas_bp)
+
+
+@app.route("/")
+def inicio():
+    return redirect(url_for("clientas.lista"))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

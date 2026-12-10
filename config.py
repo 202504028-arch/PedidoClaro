@@ -9,3 +9,5 @@ DB_CONFIG = {
     "password": os.getenv("DB_PASSWORD"),
     "database": os.getenv("DB_NAME"),
 }
+
+SECRET_KEY = os.getenv("SECRET_KEY")
