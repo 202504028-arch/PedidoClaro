@@ -1,21 +1,28 @@
-# PedidoClaro
+## Requisitos
+- Python 3.13 (con Python 3.15 falla `mysql-connector-python`, por `ssl.PROTOCOL_TLSv1`)
+- MariaDB
 
-Aplicación web progresiva (PWA) para la gestión de pedidos de un negocio de venta por catálogo.
+## Instalación
+```bash
+python3.13 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
 
-## Objetivo
-Que registrar y consultar pedidos sea claro y rápido, sin depender de papeles ni mensajes sueltos.
+1. Crea un archivo `.env` en la raíz con estas variables (no se sube a Git):
 
-## Decisiones del proyecto
-- Precio unitario guardado en cada detalle de pedido.
-- Nombres en snake_case en toda la base de datos y el código.
-- Bootstrap para el frontend.
-- El precio de oferta del Outlet queda fuera de la primera versión.
+   ```
+   DB_HOST=localhost
+   DB_USER=tu_usuario
+   DB_PASSWORD=tu_contraseña
+   DB_NAME=PedidoClaro
+   ```
 
-## Plan
-1. Historias de usuario independientes entre sí.
-2. Boceto de las pantallas principales.
-3. Desarrollo por historia: una rama por historia y fusión a main por Pull Request.
-4. Al final, una función con IA: ubicar en qué página del catálogo está un producto a partir de una foto.
+2. Crea las tablas desde la terminal:
+
+   ```bash
+   mariadb -u tu_usuario -p PedidoClaro < sql/schema.sql
+   ```
 
 ## Estado
-En preparación: historias y bocetos antes de programar.
+Sprint 1 en curso. Base de datos creada y conexión lista. Historia 1.1 (registrar clienta) en desarrollo.
