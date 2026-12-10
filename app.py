@@ -2,10 +2,12 @@ from flask import Flask, redirect, url_for
 
 from config import SECRET_KEY
 from routes.clientas import clientas_bp
+from routes.productos import productos_bp
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
 app.register_blueprint(clientas_bp)
+app.register_blueprint(productos_bp)
 
 
 @app.route("/")
