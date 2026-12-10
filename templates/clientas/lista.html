@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Clientas · PedidoClaro{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Clientas</h1>
+  <a href="{{ url_for('clientas.nueva') }}" class="btn btn-primary">Nueva clienta</a>
+</div>
+
+{% if clientas %}
+<ul class="list-group">
+  {% for c in clientas %}
+  <li class="list-group-item d-flex justify-content-between">
+    <span>{{ c.nombre }}</span>
+    <span class="text-muted">{{ c.telefono or "" }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Aún no hay clientas.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva clienta · PedidoClaro{% endblock %}
+{% block contenido %}
+<h1 class="h4 mb-3">Nueva clienta</h1>
+
+{% if errores %}
+<div class="alert alert-danger">
+  <ul class="mb-0">
+    {% for e in errores %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if duplicada %}
+<div class="alert alert-warning">
+  Ya existe una clienta llamada <strong>{{ datos.nombre }}</strong>.
+  ¿Quieres guardarla de todos modos?
+</div>
+{% endif %}
+
+<form method="post">
+  <div class="mb-3">
+    <label for="nombre" class="form-label">Nombre *</label>
+    <input type="text" class="form-control" id="nombre" name="nombre"
+           maxlength="50" required value="{{ datos.nombre or '' }}">
+  </div>
+  <div class="mb-3">
+    <label for="telefono" class="form-label">Teléfono (opcional)</label>
+    <input type="tel" class="form-control" id="telefono" name="telefono"
+           inputmode="numeric" maxlength="15" value="{{ datos.telefono or '' }}">
+  </div>
+
+  {% if duplicada %}<input type="hidden" name="confirmar" value="1">{% endif %}
+
+  <button type="submit" class="btn btn-primary">
+    {% if duplicada %}Guardar de todos modos{% else %}Guardar{% endif %}
+  </button>
+  <a href="{{ url_for('clientas.lista') }}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endblock %}
