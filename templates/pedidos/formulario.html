@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo pedido · PedidoClaro{% endblock %}
+{% block contenido %}
+<h1 class="h4 mb-3">Nuevo pedido</h1>
+
+{% if errores %}
+<div class="alert alert-danger">
+  <ul class="mb-0">
+    {% for e in errores %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if not clientas %}
+<p class="text-muted">
+  Primero registra una <a href="{{ url_for('clientas.nueva') }}">clienta</a>.
+</p>
+{% elif not productos %}
+<p class="text-muted">
+  Primero registra un <a href="{{ url_for('productos.nuevo') }}">producto</a>.
+</p>
+{% else %}
+<form method="post">
+  <div class="mb-3">
+    <label for="clienta_id" class="form-label">Clienta *</label>
+    <select class="form-select" id="clienta_id" name="clienta_id" required>
+      <option value="">Elige una clienta</option>
+      {% for c in clientas %}
+      <option value="{{ c.id }}" {% if datos.clienta_id == c.id|string %}selected{% endif %}>{{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label for="producto_id" class="form-label">Producto *</label>
+    <select class="form-select" id="producto_id" name="producto_id" required>
+      <option value="">Elige un producto</option>
+      {% for p in productos %}
+      <option value="{{ p.id }}" {% if datos.producto_id == p.id|string %}selected{% endif %}>
+        {{ p.nombre }} — ${{ "%.2f"|format(p.precio) }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label for="talla" class="form-label">Talla *</label>
+    <input type="text" class="form-control" id="talla" name="talla"
+           maxlength="10" required placeholder="Ej. 23.5 o CH" value="{{ datos.talla or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label for="cantidad" class="form-label">Cantidad *</label>
+    <input type="number" class="form-control" id="cantidad" name="cantidad"
+           min="1" max="999" step="1" inputmode="numeric" required
+           value="{{ datos.cantidad or 1 }}">
+  </div>
+
+  <div class="mb-3">
+    <label for="fecha_entrega" class="form-label">Fecha de entrega *</label>
+    <input type="date" class="form-control" id="fecha_entrega" name="fecha_entrega"
+           min="{{ hoy }}" required value="{{ datos.fecha_entrega or '' }}">
+  </div>
+
+  <button type="submit" class="btn btn-primary">Guardar pedido</button>
+  <a href="{{ url_for('clientas.lista') }}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endif %}
+{% endblock %}
