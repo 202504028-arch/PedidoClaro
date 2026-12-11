@@ -1,14 +1,15 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
-from models.clientas import crear_clienta, existe_nombre, listar_clientas
+from models.clientas import crear_clienta, existe_nombre, listar_clientas_con_saldo
 
 clientas_bp = Blueprint("clientas", __name__, url_prefix="/clientas")
 
 
 @clientas_bp.route("/")
 def lista():
-    return render_template("clientas/lista.html", clientas=listar_clientas())
-
+    return render_template(
+        "clientas/lista.html", clientas=listar_clientas_con_saldo()
+    )
 
 @clientas_bp.route("/nueva", methods=["GET", "POST"])
 def nueva():
