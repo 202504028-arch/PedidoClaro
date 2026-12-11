@@ -45,3 +45,15 @@ def listar_productos():
         return cursor.fetchall()
     finally:
         conn.close()
+
+def obtener_producto(producto_id):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT id, nombre, precio FROM producto WHERE id = %s AND activo = 1",
+            (producto_id,),
+        )
+        return cursor.fetchone()
+    finally:
+        conn.close()

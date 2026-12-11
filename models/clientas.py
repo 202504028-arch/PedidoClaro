@@ -34,3 +34,12 @@ def listar_clientas():
         return cursor.fetchall()
     finally:
         conn.close()
+        
+def obtener_clienta(clienta_id):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("SELECT id, nombre FROM clienta WHERE id = %s", (clienta_id,))
+        return cursor.fetchone()
+    finally:
+        conn.close()
