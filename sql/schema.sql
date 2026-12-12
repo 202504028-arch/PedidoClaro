@@ -46,8 +46,8 @@ CREATE TABLE IF NOT EXISTS detalle_pedido (
 CREATE TABLE IF NOT EXISTS abono (
     id INT AUTO_INCREMENT PRIMARY KEY,
     clienta_id INT NOT NULL,
-    monto DECIMAL(10,2) NOT NULL,
+    monto DECIMAL(10,2) NOT NULL CHECK (monto > 0),
     fecha DATE NOT NULL,
-    notas VARCHAR(200),
+    descripcion VARCHAR(200),
     FOREIGN KEY (clienta_id) REFERENCES clienta(id)
 );
