@@ -32,8 +32,8 @@ def _formulario(errores, datos):
 @pedidos_bp.route("/nuevo", methods=["GET", "POST"])
 def nuevo():
     if request.method == "GET":
-        return _formulario([], {})
-
+        return _formulario([], {"clienta_id": request.args.get("clienta_id", "")})
+    
     hoy = date.today()
     clienta_texto = request.form.get("clienta_id", "").strip()
     producto_texto = request.form.get("producto_id", "").strip()
