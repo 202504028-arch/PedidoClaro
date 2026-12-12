@@ -71,3 +71,52 @@ def listar_clientas_con_saldo():
         return cursor.fetchall()
     finally:
         conn.close()
+def totales_clienta(clienta_id):
+    """Devuelve (total_pedidos, total_abonado, saldo) de una clienta."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT COALESCE(SUM(d.cantidad * d.precio_unitario), 0) "
+            "FROM pedido p JOIN detalle_pedido d ON d.pedido_id = p.id "
+            "WHERE p.clienta_id = %s", (clienta_id,))
+        total_pedidos = cur.fetchone()[0]
+        cur.execute(
+            "SELECT COALESCE(SUM(monto), 0) FROM abono WHERE clienta_id = %s",
+            (clienta_id,))
+        total_abonado = cur.fetchone()[0]
+        return total_pedidos, total_abonado, total_pedidos - total_abonado
+    finally:
+        conn.close()
+
+
+def pedidos_de_clienta(clienta_id):
+    conn = get_connection()
+    try:
+        cur = conn.cursor(dictionary=True)
+        cur.execute(
+            "SELECT p.id, p.fecha_pedido, p.fecha_entrega, "
+            "SUM(d.cantidad * d.precio_unitario) AS total, "
+            "GROUP_CONCAT(CONCAT(d.cantidad, ' × ', pr.nombre, "
+            "IF(d.talla IS NULL OR d.talla = '', '', CONCAT(' (talla ', d.talla, ')'))) "
+            "ORDER BY d.id SEPARATOR ', ') AS productos "
+            "FROM pedido p "
+            "JOIN detalle_pedido d ON d.pedido_id = p.id "
+            "JOIN producto pr ON pr.id = d.producto_id "
+            "WHERE p.clienta_id = %s "
+            "GROUP BY p.id, p.fecha_pedido, p.fecha_entrega "
+            "ORDER BY p.fecha_pedido DESC, p.id DESC", (clienta_id,))
+        return cur.fetchall()
+    finally:
+        conn.close()
+
+def abonos_de_clienta(clienta_id):
+    conn = get_connection()
+    try:
+        cur = conn.cursor(dictionary=True)
+        cur.execute(
+            "SELECT id, fecha, monto, descripcion FROM abono "
+            "WHERE clienta_id = %s ORDER BY fecha DESC, id DESC", (clienta_id,))
+        return cur.fetchall()
+    finally:
+        conn.close()
