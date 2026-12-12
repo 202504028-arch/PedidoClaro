@@ -4,12 +4,14 @@ from config import SECRET_KEY
 from routes.clientas import clientas_bp
 from routes.productos import productos_bp
 from routes.pedidos import pedidos_bp
+from routes.abonos import abonos_bp
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
 app.register_blueprint(clientas_bp)
 app.register_blueprint(productos_bp)
 app.register_blueprint(pedidos_bp)
+app.register_blueprint(abonos_bp)
 
 
 @app.route("/")

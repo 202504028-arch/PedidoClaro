@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar abono · PedidoClaro{% endblock %}
+{% block contenido %}
+<h1 class="h4 mb-3">Registrar abono</h1>
+
+{% if errores %}
+<div class="alert alert-danger">
+  <ul class="mb-0">
+    {% for e in errores %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if not clientas %}
+<p class="text-muted">
+  Primero registra una <a href="{{ url_for('clientas.nueva') }}">clienta</a>.
+</p>
+{% else %}
+<form method="post">
+  <div class="mb-3">
+    <label for="clienta_id" class="form-label">Clienta *</label>
+    <select class="form-select" id="clienta_id" name="clienta_id" required>
+      <option value="">Elige una clienta</option>
+      {% for c in clientas %}
+      <option value="{{ c.id }}" {% if datos.clienta_id == c.id|string %}selected{% endif %}>{{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label for="monto" class="form-label">Monto *</label>
+    <input type="text" class="form-control" id="monto" name="monto"
+           inputmode="decimal" required placeholder="Ej. 250.50" value="{{ datos.monto or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label for="fecha" class="form-label">Fecha *</label>
+    <input type="date" class="form-control" id="fecha" name="fecha"
+           max="{{ hoy }}" required value="{{ datos.fecha or hoy }}">
+  </div>
+
+  <div class="mb-3">
+    <label for="descripcion" class="form-label">Descripción (opcional)</label>
+    <input type="text" class="form-control" id="descripcion" name="descripcion"
+           maxlength="200" placeholder="Ej. botas de Rosa" value="{{ datos.descripcion or '' }}">
+  </div>
+
+  <button type="submit" class="btn btn-primary">Guardar abono</button>
+  <a href="{{ url_for('clientas.lista') }}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endif %}
+{% endblock %}
