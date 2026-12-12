@@ -10,7 +10,7 @@
 <ul class="list-group">
   {% for c in clientas %}
   <li class="list-group-item d-flex justify-content-between align-items-center">
-    <span>{{ c.nombre }}</span>
+      <a href="{{ url_for('clientas.detalle', clienta_id=c.id) }}" class="text-decoration-none text-dark">{{ c.nombre }}</a>
     {% if c.saldo > 0 %}
       <span class="fw-bold text-danger">${{ "%.2f"|format(c.saldo) }}</span>
     {% elif c.saldo < 0 %}

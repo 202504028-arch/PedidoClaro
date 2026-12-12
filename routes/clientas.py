@@ -1,7 +1,14 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
-from models.clientas import crear_clienta, existe_nombre, listar_clientas_con_saldo
-
+from models.clientas import (
+    abonos_de_clienta,
+    crear_clienta,
+    existe_nombre,
+    listar_clientas_con_saldo,
+    obtener_clienta,
+    pedidos_de_clienta,
+    totales_clienta,
+)
 clientas_bp = Blueprint("clientas", __name__, url_prefix="/clientas")
 
 
@@ -47,3 +54,20 @@ def nueva():
     crear_clienta(nombre, telefono or None)
     flash("Clienta guardada.", "success")
     return redirect(url_for("clientas.lista"))
+
+
+@clientas_bp.route("/<int:clienta_id>")
+def detalle(clienta_id):
+    clienta = obtener_clienta(clienta_id)
+    if clienta is None:
+        abort(404)
+    total_pedidos, total_abonado, saldo = totales_clienta(clienta_id)
+    return render_template(
+        "clientas/detalle.html",
+        clienta=clienta,
+        total_pedidos=total_pedidos,
+        total_abonado=total_abonado,
+        saldo=saldo,
+        pedidos=pedidos_de_clienta(clienta_id),
+        abonos=abonos_de_clienta(clienta_id),
+    )

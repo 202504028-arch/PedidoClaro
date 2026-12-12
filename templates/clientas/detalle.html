@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}{{ clienta.nombre }}{% endblock %}
+{% block contenido %}
+<a href="{{ url_for('clientas.lista') }}" class="text-decoration-none">‹ Clientas</a>
+<h1 class="h3 mt-2">{{ clienta.nombre }}</h1>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between"><span>Total de pedidos</span><span>${{ '%.2f'|format(total_pedidos) }}</span></div>
+    <div class="d-flex justify-content-between"><span>Total abonado</span><span>${{ '%.2f'|format(total_abonado) }}</span></div>
+    <hr>
+    <div class="d-flex justify-content-between fw-bold fs-5">
+      <span>Saldo pendiente</span>
+      {% if saldo > 0 %}
+        <span class="text-danger">${{ '%.2f'|format(saldo) }}</span>
+      {% elif saldo < 0 %}
+        <span class="text-success">${{ '%.2f'|format(-saldo) }} a favor</span>
+      {% else %}
+        <span class="text-muted">$0.00</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="d-grid gap-2 d-md-flex mb-4">
+  <a class="btn btn-dark" href="{{ url_for('pedidos.nuevo', clienta_id=clienta.id) }}">+ Pedido</a>
+  <a class="btn btn-outline-dark" href="{{ url_for('abonos.nuevo', clienta_id=clienta.id) }}">+ Abono</a>
+</div>
+
+<h2 class="h5">Pedidos</h2>
+{% if pedidos %}
+<ul class="list-group mb-4">
+  {% for p in pedidos %}
+  <li class="list-group-item d-flex justify-content-between">
+    <span>
+      Pedido del {{ p.fecha_pedido.strftime('%d/%m/%Y') }}<br>
+      <span>{{ p.productos }}</span><br>
+      <small class="text-muted">Entrega: {{ p.fecha_entrega.strftime('%d/%m/%Y') if p.fecha_entrega else 'sin fecha' }}</small>
+    </span>
+    <strong>${{ '%.2f'|format(p.total) }}</strong>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Esta clienta aún no tiene pedidos.</p>
+{% endif %}
+
+<h2 class="h5">Abonos</h2>
+{% if abonos %}
+<ul class="list-group mb-4">
+  {% for a in abonos %}
+  <li class="list-group-item d-flex justify-content-between">
+    <span>
+      {{ a.fecha.strftime('%d/%m/%Y') }}<br>
+      <small class="text-muted">{{ a.descripcion or '' }}</small>
+    </span>
+    <strong>${{ '%.2f'|format(a.monto) }}</strong>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Esta clienta aún no tiene abonos.</p>
+{% endif %}
+{% endblock %}
