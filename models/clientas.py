@@ -97,7 +97,8 @@ def pedidos_de_clienta(clienta_id):
         cur.execute(
             "SELECT p.id, p.fecha_pedido, p.fecha_entrega, "
             "SUM(d.cantidad * d.precio_unitario) AS total, "
-            "GROUP_CONCAT(CONCAT(d.cantidad, ' × ', pr.nombre, "
+            "GROUP_CONCAT(CONCAT(d.cantidad, ' × ', "
+            "COALESCE(NULLIF(pr.nombre, ''), CONCAT_WS(' ', pr.marca, pr.codigo, pr.color)), "
             "IF(d.talla IS NULL OR d.talla = '', '', CONCAT(' (talla ', d.talla, ')'))) "
             "ORDER BY d.id SEPARATOR ', ') AS productos "
             "FROM pedido p "
