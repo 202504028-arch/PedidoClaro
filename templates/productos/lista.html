@@ -6,19 +6,14 @@
   <a href="{{ url_for('productos.nuevo') }}" class="btn btn-primary">Nuevo producto</a>
 </div>
 
-{% if productos %}
-<ul class="list-group">
   {% for p in productos %}
   <li class="list-group-item d-flex justify-content-between">
     <span>
-      {{ p.nombre }}
-      <small class="text-muted d-block">{{ p.marca }}{% if p.codigo %} · {{ p.codigo }}{% endif %}</small>
+      {{ p.etiqueta }}
+      <small class="text-muted d-block">
+        {{ p.marca }}{% if p.codigo %} · {{ p.codigo }}{% endif %}{% if p.pagina_catalogo %} · pág. {{ p.pagina_catalogo }}{% endif %}
+      </small>
     </span>
     <span>${{ "%.2f"|format(p.precio) }}</span>
   </li>
   {% endfor %}
-</ul>
-{% else %}
-<p class="text-muted">Aún no hay productos.</p>
-{% endif %}
-{% endblock %}

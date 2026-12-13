@@ -12,7 +12,7 @@
         {% for p in productos %}
         <option value="{{ p.id }}" data-precio="{{ p.precio }}"
                 {% if l.producto_id == p.id|string %}selected{% endif %}>
-          {{ p.nombre }} — ${{ "%.2f"|format(p.precio) }}
+          {{ p.etiqueta }} — ${{ "%.2f"|format(p.precio) }}
         </option>
         {% endfor %}
       </select>
