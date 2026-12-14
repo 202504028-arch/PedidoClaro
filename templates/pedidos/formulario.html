@@ -54,10 +54,6 @@
 <p class="text-muted">
   Primero registra una <a href="{{ url_for('clientas.nueva') }}">clienta</a>.
 </p>
-{% elif not productos %}
-<p class="text-muted">
-  Primero registra un <a href="{{ url_for('productos.nuevo') }}">producto</a>.
-</p>
 {% else %}
 <form method="post">
   <div class="mb-3">
@@ -76,7 +72,11 @@
            min="{{ hoy }}" required value="{{ datos.fecha_entrega or '' }}">
   </div>
 
-  <h2 class="h5">Productos del pedido</h2>
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Productos del pedido</h2>
+    <button type="button" id="abrir-producto" class="btn btn-outline-dark btn-sm">+ Producto nuevo</button>
+  </div>
+
   <div id="lineas">
     {% for l in datos.lineas %}{{ linea(l, productos) }}{% endfor %}
   </div>
@@ -92,6 +92,19 @@
   <button type="submit" class="btn btn-primary">Guardar pedido</button>
   <a href="{{ url_for('clientas.lista') }}" class="btn btn-outline-secondary">Cancelar</a>
 </form>
+
+<dialog id="dlg-producto" class="rounded border-0 shadow p-0"
+        style="width: min(95vw, 520px); max-height: 90vh; overflow: auto;">
+  <form id="form-producto" data-url="{{ url_for('productos.crear_rapido') }}" class="p-3">
+    <h2 class="h5">Producto nuevo</h2>
+    <ul id="errores-producto" class="text-danger small ps-3"></ul>
+    {% with datos = {} %}{% include "productos/_campos.html" %}{% endwith %}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <button type="button" id="cancelar-producto" class="btn btn-outline-secondary">Cancelar</button>
+    </div>
+  </form>
+</dialog>
 
 <template id="plantilla-linea">{{ linea({}, productos) }}</template>
 
@@ -130,6 +143,71 @@
   });
 
   contenedor.addEventListener("input", recalcular);
+
+  // --- Ventana "Producto nuevo" ---
+  const dialogo = document.getElementById("dlg-producto");
+  const formProducto = document.getElementById("form-producto");
+  const listaErrores = document.getElementById("errores-producto");
+
+  function agregarProducto(p) {
+    const texto = p.etiqueta + " — $" + Number(p.precio).toFixed(2);
+    const selects = [
+      ...contenedor.querySelectorAll("select[name=producto_id]"),
+      plantilla.content.querySelector("select[name=producto_id]"),
+    ];
+    selects.forEach((sel) => {
+      const opcion = document.createElement("option");
+      opcion.value = p.id;
+      opcion.dataset.precio = p.precio;
+      opcion.textContent = texto;
+      sel.appendChild(opcion);
+    });
+
+    // Elegirlo en la primera línea vacía; si no hay, crear una línea nueva.
+    let vacio = [...contenedor.querySelectorAll("select[name=producto_id]")]
+      .find((s) => s.value === "");
+    if (!vacio) {
+      document.getElementById("agregar").click();
+      const todos = contenedor.querySelectorAll("select[name=producto_id]");
+      vacio = todos[todos.length - 1];
+    }
+    vacio.value = String(p.id);
+    recalcular();
+  }
+
+  async function enviarProducto(confirmar) {
+    const datos = new FormData(formProducto);
+    if (confirmar) datos.append("confirmar", "1");
+    const respuesta = await fetch(formProducto.dataset.url, { method: "POST", body: datos });
+    const resultado = await respuesta.json();
+
+    if (resultado.ok) {
+      agregarProducto(resultado.producto);
+      dialogo.close();
+      return;
+    }
+    if (resultado.repetido && window.confirm(resultado.errores[0] + " ¿Guardarlo de todos modos?")) {
+      return enviarProducto(true);
+    }
+    listaErrores.textContent = "";
+    resultado.errores.forEach((mensaje) => {
+      const li = document.createElement("li");
+      li.textContent = mensaje;
+      listaErrores.appendChild(li);
+    });
+  }
+
+  document.getElementById("abrir-producto").addEventListener("click", () => {
+    formProducto.reset();
+    listaErrores.textContent = "";
+    dialogo.showModal();
+  });
+  document.getElementById("cancelar-producto").addEventListener("click", () => dialogo.close());
+  formProducto.addEventListener("submit", (e) => {
+    e.preventDefault();
+    enviarProducto(false);
+  });
+
   recalcular();
 </script>
 {% endif %}
