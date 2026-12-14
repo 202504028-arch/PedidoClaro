@@ -1,6 +1,11 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 
-from models.productos import crear_producto, existe_producto, listar_productos
+from models.productos import (
+    crear_producto,
+    existe_producto,
+    listar_productos,
+    obtener_producto,
+)
 from routes.validacion_producto import (
     CATEGORIAS,
     MARCAS,
@@ -52,3 +57,29 @@ def nuevo():
     crear_producto(valores)
     flash("Producto guardado.", "success")
     return redirect(url_for("productos.lista"))
+@productos_bp.route("/rapido", methods=["POST"])
+def crear_rapido():
+    """Guarda un producto desde la ventana del pedido y responde en JSON."""
+    datos, valores, errores = leer_producto(request.form)
+    if errores:
+        return jsonify({"ok": False, "errores": errores}), 400
+
+    confirmado = request.form.get("confirmar") == "1"
+    if not confirmado and existe_producto(
+        valores["marca"], valores["codigo"], valores["color"]
+    ):
+        return jsonify({
+            "ok": False,
+            "repetido": True,
+            "errores": ["Ya existe un producto con ese código y color."],
+        }), 409
+
+    producto = obtener_producto(crear_producto(valores))
+    return jsonify({
+        "ok": True,
+        "producto": {
+            "id": producto["id"],
+            "etiqueta": producto["etiqueta"],
+            "precio": str(producto["precio"]),
+        },
+    })

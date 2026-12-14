@@ -5,6 +5,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from models.clientas import listar_clientas, obtener_clienta
 from models.pedidos import crear_pedido, saldo_clienta
 from models.productos import listar_productos, obtener_producto
+from routes.validacion_producto import CATEGORIAS, MARCAS, PUBLICOS, TEMPORADAS
 
 pedidos_bp = Blueprint("pedidos", __name__, url_prefix="/pedidos")
 
@@ -26,8 +27,11 @@ def _formulario(errores, datos):
         clientas=listar_clientas(),
         productos=listar_productos(),
         hoy=date.today().isoformat(),
+        marcas=MARCAS,
+        publicos=PUBLICOS,
+        categorias=CATEGORIAS,
+        temporadas=TEMPORADAS,
     )
-
 
 
 def _leer_lineas():
