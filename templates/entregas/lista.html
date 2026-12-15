@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}Entregas · PedidoClaro{% endblock %}
+{% block contenido %}
+
+{% macro tarjeta(p, texto, rojo=false, destacado=false) %}
+<a href="{{ url_for('clientas.detalle', clienta_id=p.clienta_id) }}"
+   class="d-block text-reset text-decoration-none border rounded p-3 mb-2 {% if destacado %}border-dark border-2 bg-light{% endif %}">
+  <div class="d-flex justify-content-between">
+    <span class="fw-bold fs-5">{{ p.clienta }}</span>
+    <span class="fw-bold fs-5">${{ "%.2f"|format(p.total) }}</span>
+  </div>
+  {% for linea in p.productos %}
+  <div class="small">{{ linea }}</div>
+  {% endfor %}
+  <div class="small mt-1 {% if rojo %}fw-bold{% endif %}"
+       {% if rojo %}style="color:#b71c1c"{% endif %}>{{ texto }}</div>
+</a>
+{% endmacro %}
+
+<h1 class="h4 mb-1">Entregas</h1>
+<p class="small text-muted">Se muestran las entregas de hoy a 7 días.</p>
+
+{% if not hay_entregas %}
+<p class="text-muted">No tienes entregas para esta semana.</p>
+{% endif %}
+
+{% if grupos.atrasadas %}
+<h2 class="h5 mt-3" style="color:#b71c1c">Atrasadas ({{ grupos.atrasadas|length }})</h2>
+{% for p in grupos.atrasadas %}
+{{ tarjeta(p, "ATRASADA · era el " ~ p.fecha_entrega.strftime("%d/%m/%Y"), rojo=true) }}
+{% endfor %}
+{% endif %}
+
+{% if grupos.hoy %}
+<h2 class="h5 mt-3">Hoy ({{ grupos.hoy|length }})</h2>
+{% for p in grupos.hoy %}
+{{ tarjeta(p, "HOY · " ~ p.fecha_entrega.strftime("%d/%m/%Y"), destacado=true) }}
+{% endfor %}
+{% endif %}
+
+{% if grupos.semana %}
+<h2 class="h5 mt-3">Esta semana ({{ grupos.semana|length }})</h2>
+{% for p in grupos.semana %}
+{{ tarjeta(p, p.fecha_entrega.strftime("%d/%m/%Y")) }}
+{% endfor %}
+{% endif %}
+
+{% if grupos.sin_fecha %}
+<h2 class="h5 mt-3">Sin fecha ({{ grupos.sin_fecha|length }})</h2>
+{% for p in grupos.sin_fecha %}
+{{ tarjeta(p, "Todavía no tiene fecha de entrega") }}
+{% endfor %}
+{% endif %}
+
+{% endblock %}

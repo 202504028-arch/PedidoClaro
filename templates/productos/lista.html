@@ -6,6 +6,10 @@
   <a href="{{ url_for('productos.nuevo') }}" class="btn btn-primary">Nuevo producto</a>
 </div>
 
+{% if not productos %}
+<p class="text-muted">Aún no hay productos registrados.</p>
+{% else %}
+<ul class="list-group">
   {% for p in productos %}
   <li class="list-group-item d-flex justify-content-between">
     <span>
@@ -17,3 +21,6 @@
     <span>${{ "%.2f"|format(p.precio) }}</span>
   </li>
   {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
