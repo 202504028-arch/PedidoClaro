@@ -18,7 +18,8 @@ Este archivo registra los errores de planeación y de acompañamiento que se com
 | E-08 | 2026-12-09 | `mysql-connector-python` falló con Python 3.15 (`ssl.PROTOCOL_TLSv1` ya no existe). Se perdió tiempo y se recreó el entorno virtual con Python 3.13. | Se creó el entorno virtual con la versión de Python más nueva sin comprobar que las librerías la soportan. | La versión de Python se fija y se documenta en el README al crear el entorno. Una versión recién publicada se usa solo después de comprobar que las librerías la soportan. |
 | E-09 | Se programó la historia 4.1 (registrar abono) sin su boceto P8 | No revisé que la pantalla tuviera boceto antes de empezar | Antes de cada historia, comprobar en la hoja Pantallas que su boceto esté en «Hecho». Si no, dibujarlo primero |
 | E-11 | El pedido se diseñó obligando a registrar cada producto antes de venderlo | Asumí un catálogo estable y no pregunté cómo trabaja realmente el negocio (el catálogo cambia por temporada) | Antes de diseñar un dato maestro (productos, clientes), preguntar quién lo mantiene, cada cuánto cambia y si el flujo real lo exige |
-
+E-12 | Dije que la historia 3.2 era el issue #19 sin verificarlo en GitHub; era el #22. Los commits y la rama quedaron con un número equivocado. | Asumí la numeración en vez de leerla del tablero. | Antes de dar un número de issue, leerlo del tablero o de la lista de issues. |
+| E-13 | Pediste que «+ Pedido» abriera la pantalla de producto (P5). Dejé una pantalla de pedido con bloques y solo le añadí P5 como ventana: terminaron siendo más pantallas. | No confirmé con un boceto cómo se vería el flujo completo antes de programarlo. | Si el usuario describe una pantalla, dibujar el flujo completo y pedir aprobación antes de programar. |
 ## Antes de empezar una historia
 
 1. Releer **todos** sus criterios de aceptación, uno por uno.

@@ -32,6 +32,7 @@
   </div>
 
   <p class="text-muted small fw-bold mt-4 mb-2">OPCIONALES</p>
+  {% if con_pedido %}{% include "pedidos/_extras.html" %}{% endif %}
 
   <div class="mb-3">
     <label for="color" class="form-label">Color</label>

@@ -1,0 +1,17 @@
+<div class="mb-3">
+  <label for="fecha_entrega" class="form-label">Fecha de entrega</label>
+  <input type="date" class="form-control" id="fecha_entrega" name="fecha_entrega"
+         min="{{ hoy }}" value="{{ datos.fecha_entrega or '' }}">
+  <div class="form-text">Si todavía no la sabes, déjala vacía.</div>
+</div>
+<div class="mb-3">
+  <label for="talla" class="form-label">Talla</label>
+  <input type="text" class="form-control" id="talla" name="talla" maxlength="10"
+         placeholder="Ej. 23.5 o CH" value="{{ datos.talla or '' }}">
+</div>
+<div class="mb-3">
+  <label for="cantidad" class="form-label">Cantidad</label>
+  <input type="number" class="form-control" id="cantidad" name="cantidad"
+         min="1" max="999" step="1" inputmode="numeric" value="{{ datos.cantidad or 1 }}">
+  <div class="form-text">Si no la cambias, es 1.</div>
+</div>
