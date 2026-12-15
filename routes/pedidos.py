@@ -2,15 +2,22 @@ from datetime import date
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
-from models.clientas import listar_clientas, obtener_clienta
+from models.clientas import obtener_clienta
 from models.pedidos import crear_pedido, saldo_clienta
-from models.productos import listar_productos, obtener_producto
-from routes.validacion_producto import CATEGORIAS, MARCAS, PUBLICOS, TEMPORADAS
+from models.productos import crear_producto, existe_producto
+from routes.validacion_producto import (
+    CATEGORIAS,
+    MARCAS,
+    PUBLICOS,
+    TEMPORADAS,
+    leer_producto,
+)
 
 pedidos_bp = Blueprint("pedidos", __name__, url_prefix="/pedidos")
 
 CANTIDAD_MAXIMA = 999
-MAX_LINEAS = 30
+TALLA_MAXIMA = 10
+
 
 def _entero(texto):
     try:
@@ -19,13 +26,13 @@ def _entero(texto):
         return None
 
 
-def _formulario(errores, datos):
+def _formulario(clienta, errores, datos, aviso=None):
     return render_template(
         "pedidos/formulario.html",
+        clienta=clienta,
         errores=errores,
         datos=datos,
-        clientas=listar_clientas(),
-        productos=listar_productos(),
+        aviso=aviso,
         hoy=date.today().isoformat(),
         marcas=MARCAS,
         publicos=PUBLICOS,
@@ -34,90 +41,62 @@ def _formulario(errores, datos):
     )
 
 
-def _leer_lineas():
-    """Lee las líneas (producto, talla, cantidad) tal como las mandó el formulario."""
-    productos = request.form.getlist("producto_id")
-    tallas = request.form.getlist("talla")
-    cantidades = request.form.getlist("cantidad")
-    if not (len(productos) == len(tallas) == len(cantidades)):
-        return None
-    return [
-        {"producto_id": p.strip(), "talla": t.strip(), "cantidad": c.strip()}
-        for p, t, c in zip(productos, tallas, cantidades)
-    ]
-
-
 @pedidos_bp.route("/nuevo", methods=["GET", "POST"])
 def nuevo():
-    if request.method == "GET":
-        return _formulario(
-            [],
-            {"clienta_id": request.args.get("clienta_id", ""), "lineas": [{}]},
-        )
-
-    hoy = date.today()
-    clienta_texto = request.form.get("clienta_id", "").strip()
-    entrega_texto = request.form.get("fecha_entrega", "").strip()
-    lineas_texto = _leer_lineas()
-
-    datos = {
-        "clienta_id": clienta_texto,
-        "fecha_entrega": entrega_texto,
-        "lineas": lineas_texto or [{}],
-    }
-    errores = []
-
-    clienta_id = _entero(clienta_texto)
+    clienta_id = _entero(request.values.get("clienta_id", "").strip())
     clienta = obtener_clienta(clienta_id) if clienta_id else None
     if clienta is None:
-        errores.append("Elige una clienta de la lista.")
+        flash("Elige una clienta y pulsa «+ Pedido» desde su ficha.", "warning")
+        return redirect(url_for("clientas.lista"))
+
+    if request.method == "GET":
+        return _formulario(clienta, [], {"cantidad": "1"})
+
+    hoy = date.today()
+    datos, valores, errores = leer_producto(request.form)
+
+    entrega_texto = request.form.get("fecha_entrega", "").strip()
+    talla = request.form.get("talla", "").strip()
+    cantidad_texto = request.form.get("cantidad", "").strip() or "1"
+    datos.update(
+        {"fecha_entrega": entrega_texto, "talla": talla, "cantidad": cantidad_texto}
+    )
 
     fecha_entrega = None
-    try:
-        fecha_entrega = date.fromisoformat(entrega_texto)
-    except ValueError:
-        errores.append("La fecha de entrega es obligatoria y debe ser válida.")
-    else:
-        if fecha_entrega < hoy:
-            errores.append(
-                "La fecha de entrega no puede ser anterior a la fecha del pedido."
-            )
+    if entrega_texto:
+        try:
+            fecha_entrega = date.fromisoformat(entrega_texto)
+        except ValueError:
+            errores.append("La fecha de entrega no es válida.")
+        else:
+            if fecha_entrega < hoy:
+                errores.append("La fecha de entrega no puede ser anterior a hoy.")
 
-    lineas = []
-    if not lineas_texto:
-        errores.append("El pedido necesita al menos un producto.")
-    elif len(lineas_texto) > MAX_LINEAS:
-        errores.append(f"Un pedido no puede tener más de {MAX_LINEAS} productos.")
-    else:
-        for numero, linea in enumerate(lineas_texto, start=1):
-            producto_id = _entero(linea["producto_id"])
-            producto = obtener_producto(producto_id) if producto_id else None
-            if producto is None:
-                errores.append(f"Producto {numero}: elige un producto de la lista.")
+    if len(talla) > TALLA_MAXIMA:
+        errores.append(f"La talla no puede pasar de {TALLA_MAXIMA} caracteres.")
 
-            if not linea["talla"]:
-                errores.append(f"Producto {numero}: la talla es obligatoria.")
-            elif len(linea["talla"]) > 10:
-                errores.append(f"Producto {numero}: la talla no puede pasar de 10 caracteres.")
-
-            cantidad = _entero(linea["cantidad"])
-            if cantidad is None or cantidad < 1:
-                errores.append(f"Producto {numero}: la cantidad debe ser un entero, mínimo 1.")
-            elif cantidad > CANTIDAD_MAXIMA:
-                errores.append(f"Producto {numero}: la cantidad no puede pasar de {CANTIDAD_MAXIMA}.")
-
-            if producto is not None and cantidad and 1 <= cantidad <= CANTIDAD_MAXIMA:
-                lineas.append(
-                    {"producto_id": producto["id"], "talla": linea["talla"], "cantidad": cantidad}
-                )
+    cantidad = _entero(cantidad_texto)
+    if cantidad is None or cantidad < 1:
+        errores.append("La cantidad debe ser un entero, mínimo 1.")
+    elif cantidad > CANTIDAD_MAXIMA:
+        errores.append(f"La cantidad no puede pasar de {CANTIDAD_MAXIMA}.")
 
     if errores:
-        return _formulario(errores, datos)
+        return _formulario(clienta, errores, datos)
 
+    confirmado = request.form.get("confirmar") == "1"
+    if not confirmado and existe_producto(
+        valores["marca"], valores["codigo"], valores["color"]
+    ):
+        aviso = "Ya existe un producto con este código y color. ¿Quieres guardarlo de todos modos?"
+        return _formulario(clienta, [], datos, aviso)
+
+    producto_id = crear_producto(valores)
+    linea = {"producto_id": producto_id, "talla": talla or None, "cantidad": cantidad}
     try:
-        _, total = crear_pedido(clienta["id"], lineas, hoy, fecha_entrega)
+        _, total = crear_pedido(clienta["id"], [linea], hoy, fecha_entrega)
     except ValueError as error:
-        return _formulario([str(error)], datos)
+        return _formulario(clienta, [str(error)], datos)
 
     saldo = saldo_clienta(clienta["id"])
     flash(
