@@ -104,4 +104,4 @@ def nuevo():
         f"Saldo de {clienta['nombre']}: ${saldo:.2f}.",
         "success",
     )
-    return redirect(url_for("clientas.lista"))
+    return redirect(url_for("clientas.detalle", clienta_id=clienta["id"]))
