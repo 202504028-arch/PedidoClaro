@@ -1,4 +1,5 @@
 from db import get_connection
+from datetime import timedelta
 
 
 def crear_pedido(clienta_id, lineas, fecha_pedido, fecha_entrega):
@@ -72,3 +73,60 @@ def saldo_clienta(clienta_id):
         return saldo
     finally:
         conn.close()
+def entregas_pendientes(hoy):
+    """Pedidos sin entregar, agrupados para la pantalla de entregas.
+
+    Devuelve un diccionario con cuatro listas:
+    atrasadas (fecha anterior a hoy), hoy, semana (de mañana a 7 días
+    después de hoy) y sin_fecha. Los pedidos con fecha posterior no salen.
+    """
+    limite = hoy + timedelta(days=7)
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT p.id,
+                   p.clienta_id,
+                   c.nombre AS clienta,
+                   p.fecha_entrega,
+                   COALESCE(SUM(d.cantidad * d.precio_unitario), 0) AS total,
+                   GROUP_CONCAT(
+                       CONCAT(
+                           d.cantidad, ' × ',
+                           COALESCE(NULLIF(pr.nombre, ''),
+                                    CONCAT_WS(' ', pr.marca, pr.codigo, pr.color)),
+                           IF(d.talla IS NULL OR d.talla = '', '',
+                              CONCAT(' (talla ', d.talla, ')'))
+                       )
+                       ORDER BY d.id SEPARATOR '\n'
+                   ) AS productos
+            FROM pedido p
+            JOIN clienta c ON c.id = p.clienta_id
+            LEFT JOIN detalle_pedido d ON d.pedido_id = p.id
+            LEFT JOIN producto pr ON pr.id = d.producto_id
+            WHERE p.entregado = 0
+              AND (p.fecha_entrega IS NULL OR p.fecha_entrega <= %s)
+            GROUP BY p.id, p.clienta_id, c.nombre, p.fecha_entrega
+            ORDER BY p.fecha_entrega IS NULL, p.fecha_entrega, p.id
+            """,
+            (limite,),
+        )
+        filas = cursor.fetchall()
+    finally:
+        conn.close()
+
+    grupos = {"atrasadas": [], "hoy": [], "semana": [], "sin_fecha": []}
+    for fila in filas:
+        fila["productos"] = fila["productos"].split("\n") if fila["productos"] else []
+        fecha = fila["fecha_entrega"]
+        if fecha is None:
+            grupos["sin_fecha"].append(fila)
+        elif fecha < hoy:
+            grupos["atrasadas"].append(fila)
+        elif fecha == hoy:
+            grupos["hoy"].append(fila)
+        else:
+            grupos["semana"].append(fila)
+    return grupos
