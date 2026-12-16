@@ -32,11 +32,23 @@
 <ul class="list-group mb-4">
   {% for p in pedidos %}
   <li class="list-group-item d-flex justify-content-between">
-    <span>
+    <div>
       Pedido del {{ p.fecha_pedido.strftime('%d/%m/%Y') }}<br>
       <span>{{ p.productos }}</span><br>
-      <small class="text-muted">Entrega: {{ p.fecha_entrega.strftime('%d/%m/%Y') if p.fecha_entrega else 'sin fecha' }}</small>
-    </span>
+      <small class="text-muted">
+        Entrega: {{ p.fecha_entrega.strftime('%d/%m/%Y') if p.fecha_entrega else 'sin fecha' }}{% if not p.entregado %} · Por entregar{% endif %}
+      </small>
+      {% if p.entregado %}
+      <div class="d-flex align-items-center gap-2 mt-2">
+        <span class="small fw-bold">ENTREGADO</span>
+        <form method="post" action="{{ url_for('pedidos.entregado', pedido_id=p.id) }}">
+          <input type="hidden" name="entregado" value="0">
+          <input type="hidden" name="volver" value="clienta">
+          <button type="submit" class="btn btn-outline-dark">Desmarcar</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
     <strong>${{ '%.2f'|format(p.total) }}</strong>
   </li>
   {% endfor %}

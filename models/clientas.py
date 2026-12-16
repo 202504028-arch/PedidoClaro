@@ -95,7 +95,7 @@ def pedidos_de_clienta(clienta_id):
     try:
         cur = conn.cursor(dictionary=True)
         cur.execute(
-            "SELECT p.id, p.fecha_pedido, p.fecha_entrega, "
+            "SELECT p.id, p.fecha_pedido, p.fecha_entrega, p.entregado, "
             "SUM(d.cantidad * d.precio_unitario) AS total, "
             "GROUP_CONCAT(CONCAT(d.cantidad, ' × ', "
             "COALESCE(NULLIF(pr.nombre, ''), CONCAT_WS(' ', pr.marca, pr.codigo, pr.color)), "
@@ -105,7 +105,7 @@ def pedidos_de_clienta(clienta_id):
             "JOIN detalle_pedido d ON d.pedido_id = p.id "
             "JOIN producto pr ON pr.id = d.producto_id "
             "WHERE p.clienta_id = %s "
-            "GROUP BY p.id, p.fecha_pedido, p.fecha_entrega "
+            "GROUP BY p.id, p.fecha_pedido, p.fecha_entrega, p.entregado "
             "ORDER BY p.fecha_pedido DESC, p.id DESC", (clienta_id,))
         return cur.fetchall()
     finally:

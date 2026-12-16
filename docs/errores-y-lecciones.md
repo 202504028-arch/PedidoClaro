@@ -20,6 +20,7 @@ Este archivo registra los errores de planeación y de acompañamiento que se com
 | E-11 | El pedido se diseñó obligando a registrar cada producto antes de venderlo | Asumí un catálogo estable y no pregunté cómo trabaja realmente el negocio (el catálogo cambia por temporada) | Antes de diseñar un dato maestro (productos, clientes), preguntar quién lo mantiene, cada cuánto cambia y si el flujo real lo exige |
 E-12 | Dije que la historia 3.2 era el issue #19 sin verificarlo en GitHub; era el #22. Los commits y la rama quedaron con un número equivocado. | Asumí la numeración en vez de leerla del tablero. | Antes de dar un número de issue, leerlo del tablero o de la lista de issues. |
 | E-13 | Pediste que «+ Pedido» abriera la pantalla de producto (P5). Dejé una pantalla de pedido con bloques y solo le añadí P5 como ventana: terminaron siendo más pantallas. | No confirmé con un boceto cómo se vería el flujo completo antes de programarlo. | Si el usuario describe una pantalla, dibujar el flujo completo y pedir aprobación antes de programar. |
+| E-14 | En la 6.2 te di dos cambios sueltos por número de línea en una consulta SQL casi idéntica, y uno terminó en el lugar del otro. | Pedí editar dos fragmentos parecidos en vez de dar la función completa. | Cuando los fragmentos se parezcan, dar la función completa; los cambios sueltos solo para una línea única. |
 ## Antes de empezar una historia
 
 1. Releer **todos** sus criterios de aceptación, uno por uno.
