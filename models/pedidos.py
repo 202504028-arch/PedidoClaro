@@ -130,3 +130,30 @@ def entregas_pendientes(hoy):
         else:
             grupos["semana"].append(fila)
     return grupos
+def cambiar_entregado(pedido_id, entregado):
+    """Marca (True) o desmarca (False) un pedido como entregado.
+
+    Devuelve un diccionario con el id y el nombre de la clienta del pedido,
+    o None si el pedido no existe.
+    """
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT p.clienta_id, c.nombre AS clienta "
+            "FROM pedido p JOIN clienta c ON c.id = p.clienta_id "
+            "WHERE p.id = %s",
+            (pedido_id,),
+        )
+        pedido = cursor.fetchone()
+        if pedido is None:
+            return None
+
+        cursor.execute(
+            "UPDATE pedido SET entregado = %s WHERE id = %s",
+            (1 if entregado else 0, pedido_id),
+        )
+        conn.commit()
+        return pedido
+    finally:
+        conn.close()

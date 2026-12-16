@@ -3,18 +3,26 @@
 {% block contenido %}
 
 {% macro tarjeta(p, texto, rojo=false, destacado=false) %}
-<a href="{{ url_for('clientas.detalle', clienta_id=p.clienta_id) }}"
-   class="d-block text-reset text-decoration-none border rounded p-3 mb-2 {% if destacado %}border-dark border-2 bg-light{% endif %}">
-  <div class="d-flex justify-content-between">
-    <span class="fw-bold fs-5">{{ p.clienta }}</span>
-    <span class="fw-bold fs-5">${{ "%.2f"|format(p.total) }}</span>
+<div class="border rounded p-3 mb-2 {% if destacado %}border-dark border-2 bg-light{% endif %}">
+  <a href="{{ url_for('clientas.detalle', clienta_id=p.clienta_id) }}"
+     class="d-block text-reset text-decoration-none">
+    <div class="d-flex justify-content-between">
+      <span class="fw-bold fs-5">{{ p.clienta }}</span>
+      <span class="fw-bold fs-5">${{ "%.2f"|format(p.total) }}</span>
+    </div>
+    {% for linea in p.productos %}
+    <div class="small">{{ linea }}</div>
+    {% endfor %}
+  </a>
+  <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+    <span class="small {% if rojo %}fw-bold{% endif %}"
+          {% if rojo %}style="color:#b71c1c"{% endif %}>{{ texto }}</span>
+    <form method="post" action="{{ url_for('pedidos.entregado', pedido_id=p.id) }}">
+      <input type="hidden" name="entregado" value="1">
+      <button type="submit" class="btn btn-outline-dark fw-bold">Entregado</button>
+    </form>
   </div>
-  {% for linea in p.productos %}
-  <div class="small">{{ linea }}</div>
-  {% endfor %}
-  <div class="small mt-1 {% if rojo %}fw-bold{% endif %}"
-       {% if rojo %}style="color:#b71c1c"{% endif %}>{{ texto }}</div>
-</a>
+</div>
 {% endmacro %}
 
 <h1 class="h4 mb-1">Entregas</h1>

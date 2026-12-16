@@ -1,9 +1,9 @@
 from datetime import date
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from models.clientas import obtener_clienta
-from models.pedidos import crear_pedido, saldo_clienta
+from models.pedidos import cambiar_entregado, crear_pedido, saldo_clienta
 from models.productos import crear_producto, existe_producto
 from routes.validacion_producto import (
     CATEGORIAS,
@@ -105,3 +105,19 @@ def nuevo():
         "success",
     )
     return redirect(url_for("clientas.detalle", clienta_id=clienta["id"]))
+
+@pedidos_bp.route("/<int:pedido_id>/entregado", methods=["POST"])
+def entregado(pedido_id):
+    marcar = request.form.get("entregado") == "1"
+    pedido = cambiar_entregado(pedido_id, marcar)
+    if pedido is None:
+        abort(404)
+
+    if marcar:
+        flash(f"Pedido de {pedido['clienta']} marcado como entregado.", "success")
+    else:
+        flash(f"Pedido de {pedido['clienta']} devuelto a entregas.", "success")
+
+    if request.form.get("volver") == "clienta":
+        return redirect(url_for("clientas.detalle", clienta_id=pedido["clienta_id"]))
+    return redirect(url_for("entregas.lista"))
