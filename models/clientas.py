@@ -1,11 +1,14 @@
 from db import get_connection
 
 
-def existe_nombre(nombre):
+def existe_nombre(nombre, excluir_id=None):
     conn = get_connection()
     try:
         cursor = conn.cursor()
-        cursor.execute("SELECT COUNT(*) FROM clienta WHERE nombre = %s", (nombre,))
+        cursor.execute(
+            "SELECT COUNT(*) FROM clienta WHERE nombre = %s AND id <> %s",
+            (nombre, excluir_id or 0),
+        )
         (total,) = cursor.fetchone()
         return total > 0
     finally:
@@ -24,6 +27,17 @@ def crear_clienta(nombre, telefono):
         return cursor.lastrowid
     finally:
         conn.close()
+def actualizar_clienta(clienta_id, nombre, telefono):
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE clienta SET nombre = %s, telefono = %s WHERE id = %s",
+            (nombre, telefono, clienta_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def listar_clientas():
@@ -39,7 +53,9 @@ def obtener_clienta(clienta_id):
     conn = get_connection()
     try:
         cursor = conn.cursor(dictionary=True)
-        cursor.execute("SELECT id, nombre FROM clienta WHERE id = %s", (clienta_id,))
+        cursor.execute(
+            "SELECT id, nombre, telefono FROM clienta WHERE id = %s", (clienta_id,)
+        )
         return cursor.fetchone()
     finally:
         conn.close()
