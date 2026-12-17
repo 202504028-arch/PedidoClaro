@@ -2,7 +2,11 @@
 {% block titulo %}{{ clienta.nombre }}{% endblock %}
 {% block contenido %}
 <a href="{{ url_for('clientas.lista') }}" class="text-decoration-none">‹ Clientas</a>
-<h1 class="h3 mt-2">{{ clienta.nombre }}</h1>
+<div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+  <h1 class="h3 mb-0">{{ clienta.nombre }}</h1>
+  <a href="{{ url_for('clientas.editar', clienta_id=clienta.id) }}"
+     class="btn btn-outline-dark">Editar</a>
+</div>
 
 <div class="card mb-3">
   <div class="card-body">
