@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block titulo %}Nueva clienta · PedidoClaro{% endblock %}
+{% block titulo %}{% if editando %}Editar clienta{% else %}Nueva clienta{% endif %} · PedidoClaro{% endblock %}
 {% block contenido %}
-<h1 class="h4 mb-3">Nueva clienta</h1>
+<h1 class="h4 mb-3">{% if editando %}Editar clienta{% else %}Nueva clienta{% endif %}</h1>
 
 {% if errores %}
 <div class="alert alert-danger">
@@ -33,8 +33,12 @@
   {% if duplicada %}<input type="hidden" name="confirmar" value="1">{% endif %}
 
   <button type="submit" class="btn btn-primary">
-    {% if duplicada %}Guardar de todos modos{% else %}Guardar{% endif %}
+    {% if duplicada %}Guardar de todos modos{% elif editando %}Guardar cambios{% else %}Guardar{% endif %}
   </button>
+  {% if editando %}
+  <a href="{{ url_for('clientas.detalle', clienta_id=editando) }}" class="btn btn-outline-secondary">Cancelar</a>
+  {% else %}
   <a href="{{ url_for('clientas.lista') }}" class="btn btn-outline-secondary">Cancelar</a>
+  {% endif %}
 </form>
 {% endblock %}
