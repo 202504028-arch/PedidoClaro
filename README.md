@@ -26,3 +26,15 @@ pip install -r requirements.txt
 
 ## Estado
 Sprint 1 en curso. Base de datos creada y conexión lista. Historia 1.1 (registrar clienta) en desarrollo.
+## Avance
+
+Historias terminadas hasta ahora:
+
+- Clientas: registrar (1.1) y editar (1.2).
+- Productos: registrar y listar (2.1).
+- Pedidos: crear un pedido desde una sola pantalla, con producto, talla, cantidad y fecha de entrega opcional (3.2).
+- Abonos: registrar abonos de una clienta (4.1).
+- Estado de cuenta: lista de clientas con saldo (5.1) y estado de cuenta de cada una (5.2).
+- Entregas: entregas próximas (6.1) y marcar un pedido como entregado (6.2).
+
+Pendiente: iniciar sesión y protección CSRF, ticket en PDF, instalación como PWA y publicación.
