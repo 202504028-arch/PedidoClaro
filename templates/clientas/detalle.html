@@ -46,6 +46,7 @@
       <div class="d-flex align-items-center gap-2 mt-2">
         <span class="small fw-bold">ENTREGADO</span>
         <form method="post" action="{{ url_for('pedidos.entregado', pedido_id=p.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="entregado" value="0">
           <input type="hidden" name="volver" value="clienta">
           <button type="submit" class="btn btn-outline-dark">Desmarcar</button>

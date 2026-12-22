@@ -18,6 +18,7 @@
 {% endif %}
 
 <form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="clienta_id" value="{{ clienta.id }}">
   {% if aviso %}<input type="hidden" name="confirmar" value="1">{% endif %}
 
