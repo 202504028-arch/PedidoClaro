@@ -16,6 +16,7 @@
     {% block contenido %}{% endblock %}
   </main>
 
+  {% if session.get('autenticado') %}
   {% set secciones = [
     (["clientas", "pedidos"], "clientas.lista", "Clientas"),
     (["productos"], "productos.lista", "Productos"),
@@ -29,7 +30,12 @@
            class="flex-fill text-center py-3 text-decoration-none text-body {% if activa %}fw-bold border-top border-dark border-3{% endif %}"
            {% if activa %}aria-current="page"{% endif %}>{{ texto }}</a>
       {% endfor %}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="flex-fill d-flex">
+        <button type="submit"
+                class="btn btn-link flex-fill text-center py-3 text-decoration-none text-body rounded-0">Salir</button>
+      </form>
     </div>
   </nav>
+  {% endif %}
 </body>
 </html>
