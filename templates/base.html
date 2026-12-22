@@ -31,6 +31,7 @@
            {% if activa %}aria-current="page"{% endif %}>{{ texto }}</a>
       {% endfor %}
       <form method="post" action="{{ url_for('auth.logout') }}" class="flex-fill d-flex">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit"
                 class="btn btn-link flex-fill text-center py-3 text-decoration-none text-body rounded-0">Salir</button>
       </form>

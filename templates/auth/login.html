@@ -9,6 +9,7 @@
 {% endif %}
 
 <form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="mb-3">
     <label for="usuario" class="form-label">Usuario</label>
     <input type="text" class="form-control" id="usuario" name="usuario"

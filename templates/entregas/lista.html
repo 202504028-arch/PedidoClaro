@@ -18,6 +18,7 @@
     <span class="small {% if rojo %}fw-bold{% endif %}"
           {% if rojo %}style="color:#b71c1c"{% endif %}>{{ texto }}</span>
     <form method="post" action="{{ url_for('pedidos.entregado', pedido_id=p.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="entregado" value="1">
       <button type="submit" class="btn btn-outline-dark fw-bold">Entregado</button>
     </form>

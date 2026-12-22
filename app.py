@@ -7,9 +7,11 @@ from routes.productos import productos_bp
 from routes.pedidos import pedidos_bp
 from routes.abonos import abonos_bp
 from routes.entregas import entregas_bp
+from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
+csrf = CSRFProtect(app)
 app.register_blueprint(auth_bp)
 app.register_blueprint(clientas_bp)
 app.register_blueprint(productos_bp)
