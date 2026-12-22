@@ -11,6 +11,8 @@ from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 csrf = CSRFProtect(app)
 app.register_blueprint(auth_bp)
 app.register_blueprint(clientas_bp)
