@@ -7,10 +7,14 @@
 </div>
 
 {% if clientas %}
-<ul class="list-group">
+<input type="search" id="buscador" class="form-control mb-3"
+       placeholder="Buscar clienta…" aria-label="Buscar clienta" autocomplete="off">
+
+<ul class="list-group" id="lista-clientas">
   {% for c in clientas %}
-  <li class="list-group-item d-flex justify-content-between align-items-center">
-      <a href="{{ url_for('clientas.detalle', clienta_id=c.id) }}" class="text-decoration-none text-dark">{{ c.nombre }}</a>
+  <li class="list-group-item d-flex justify-content-between align-items-center"
+      data-nombre="{{ c.nombre }}">
+    <a href="{{ url_for('clientas.detalle', clienta_id=c.id) }}" class="text-decoration-none text-dark">{{ c.nombre }}</a>
     {% if c.saldo > 0 %}
       <span class="fw-bold text-danger">${{ "%.2f"|format(c.saldo) }}</span>
     {% elif c.saldo < 0 %}
@@ -21,7 +25,13 @@
   </li>
   {% endfor %}
 </ul>
+
+<p id="sin-resultados" class="text-muted d-none">No se encontró ninguna clienta</p>
 {% else %}
 <p class="text-muted">Aún no hay clientas.</p>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/buscar_clientas.js') }}"></script>
 {% endblock %}
