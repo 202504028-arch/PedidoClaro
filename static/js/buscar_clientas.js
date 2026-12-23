@@ -2,13 +2,17 @@ const buscador = document.getElementById("buscador");
 const filas = document.querySelectorAll("#lista-clientas li");
 const aviso = document.getElementById("sin-resultados");
 
+function normalizar(texto) {
+  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 buscador.addEventListener("input", function () {
   // Lo escrito, sin espacios sobrantes y en minúsculas
-  const texto = buscador.value.trim().toLowerCase();
+ const texto = normalizar(buscador.value.trim());
   let visibles = 0;
 
   filas.forEach(function (fila) {
-    const nombre = fila.dataset.nombre.toLowerCase();
+    const nombre = normalizar(fila.dataset.nombre);
     const coincide = nombre.includes(texto);
 
     // Oculta la fila si NO coincide
