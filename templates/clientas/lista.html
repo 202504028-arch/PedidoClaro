@@ -9,11 +9,17 @@
 {% if clientas %}
 <input type="search" id="buscador" class="form-control mb-3"
        placeholder="Buscar clienta…" aria-label="Buscar clienta" autocomplete="off">
+       
+<div class="form-check mb-3">
+  <input class="form-check-input" type="checkbox" id="solo-deuda">
+  <label class="form-check-label" for="solo-deuda">Solo con deuda</label>
+</div>
 
 <ul class="list-group" id="lista-clientas">
   {% for c in clientas %}
   <li class="list-group-item d-flex justify-content-between align-items-center"
-      data-nombre="{{ c.nombre }}">
+      data-nombre="{{ c.nombre }}"
+      data-saldo="{{ c.saldo }}">
     <a href="{{ url_for('clientas.detalle', clienta_id=c.id) }}" class="text-decoration-none text-dark">{{ c.nombre }}</a>
     {% if c.saldo > 0 %}
       <span class="fw-bold text-danger">${{ "%.2f"|format(c.saldo) }}</span>

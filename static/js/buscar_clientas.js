@@ -1,4 +1,5 @@
 const buscador = document.getElementById("buscador");
+const soloDeuda = document.getElementById("solo-deuda");
 const filas = document.querySelectorAll("#lista-clientas li");
 const aviso = document.getElementById("sin-resultados");
 
@@ -6,23 +7,31 @@ function normalizar(texto) {
   return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-buscador.addEventListener("input", function () {
-  // Lo escrito, sin espacios sobrantes y en minúsculas
- const texto = normalizar(buscador.value.trim());
+function filtrar() {
+  const texto = normalizar(buscador.value.trim());
   let visibles = 0;
 
   filas.forEach(function (fila) {
-    const nombre = normalizar(fila.dataset.nombre);
-    const coincide = nombre.includes(texto);
+    const coincideNombre = normalizar(fila.dataset.nombre).includes(texto);
 
-    // Oculta la fila si NO coincide
-    fila.classList.toggle("d-none", !coincide);
+    // ¿Esta clienta debe dinero? (saldo mayor que 0)
+    const debe = Number(fila.dataset.saldo) > 0;
 
-    if (coincide) {
+    // Cumple el filtro de deuda si la casilla está apagada, o si está marcada y debe
+    const cumpleDeuda = !soloDeuda.checked || debe;
+
+    // Se muestra solo si cumple las dos cosas
+    const mostrar = coincideNombre && cumpleDeuda;
+
+    fila.classList.toggle("d-none", !mostrar);
+    if (mostrar) {
       visibles++;
     }
   });
 
-  // El aviso se oculta si quedó al menos una fila visible
   aviso.classList.toggle("d-none", visibles > 0);
-});
+}
+
+buscador.addEventListener("input", filtrar);
+soloDeuda.addEventListener("change", filtrar);
+filtrar();
