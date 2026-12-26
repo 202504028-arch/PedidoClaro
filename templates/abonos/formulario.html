@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block titulo %}Registrar abono · PedidoClaro{% endblock %}
+{% block titulo %}{% if editando %}Editar abono{% else %}Registrar abono{% endif %} · PedidoClaro{% endblock %}
 {% block contenido %}
-<h1 class="h4 mb-3">Registrar abono</h1>
+<h1 class="h4 mb-3">{% if editando %}Editar abono{% else %}Registrar abono{% endif %}</h1>
 
 {% if errores %}
 <div class="alert alert-danger">
@@ -11,13 +11,19 @@
 </div>
 {% endif %}
 
-{% if not clientas %}
+{% if not editando and not clientas %}
 <p class="text-muted">
   Primero registra una <a href="{{ url_for('clientas.nueva') }}">clienta</a>.
 </p>
 {% else %}
 <form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if editando %}
+  <div class="mb-3">
+    <div class="form-label fw-bold">Clienta</div>
+    <div>{{ editando.clienta }} <span class="text-muted small">(no se puede cambiar)</span></div>
+  </div>
+  {% else %}
   <div class="mb-3">
     <label for="clienta_id" class="form-label">Clienta *</label>
     <select class="form-select" id="clienta_id" name="clienta_id" required>
@@ -27,6 +33,7 @@
       {% endfor %}
     </select>
   </div>
+  {% endif %}
 
   <div class="mb-3">
     <label for="monto" class="form-label">Monto *</label>
@@ -46,8 +53,12 @@
            maxlength="200" placeholder="Ej. botas de Rosa" value="{{ datos.descripcion or '' }}">
   </div>
 
-  <button type="submit" class="btn btn-primary">Guardar abono</button>
+  <button type="submit" class="btn btn-primary">{% if editando %}Guardar cambios{% else %}Guardar abono{% endif %}</button>
+  {% if editando %}
+  <a href="{{ url_for('clientas.detalle', clienta_id=editando.clienta_id) }}" class="btn btn-outline-secondary">Cancelar</a>
+  {% else %}
   <a href="{{ url_for('clientas.lista') }}" class="btn btn-outline-secondary">Cancelar</a>
+  {% endif %}
 </form>
 {% endif %}
 {% endblock %}

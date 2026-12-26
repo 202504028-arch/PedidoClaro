@@ -1,8 +1,10 @@
 from datetime import date
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint, abort, flash, redirect, render_template, request, url_for,
+)
 
-from models.abonos import crear_abono
+from models.abonos import actualizar_abono, crear_abono, obtener_abono
 from models.clientas import listar_clientas, obtener_clienta
 from models.pedidos import saldo_clienta
 from routes.validacion_abono import leer_abono
@@ -17,12 +19,30 @@ def _entero(texto):
         return None
 
 
+def _texto_saldo(clienta_id):
+    saldo = saldo_clienta(clienta_id)
+    if saldo < 0:
+        return f"${abs(saldo):.2f} a favor"
+    return f"${saldo:.2f}"
+
+
 def _formulario(errores, datos):
     return render_template(
         "abonos/formulario.html",
         errores=errores,
         datos=datos,
         clientas=listar_clientas(),
+        hoy=date.today().isoformat(),
+    )
+
+
+def _formulario_edicion(errores, datos, abono):
+    return render_template(
+        "abonos/formulario.html",
+        errores=errores,
+        datos=datos,
+        clientas=[],
+        editando=abono,
         hoy=date.today().isoformat(),
     )
 
@@ -55,11 +75,38 @@ def nuevo():
     crear_abono(
         clienta["id"], valores["monto"], valores["fecha"], valores["descripcion"]
     )
-
-    saldo = saldo_clienta(clienta["id"])
-    if saldo < 0:
-        texto_saldo = f"${abs(saldo):.2f} a favor"
-    else:
-        texto_saldo = f"${saldo:.2f}"
-    flash(f"Abono guardado. Saldo de {clienta['nombre']}: {texto_saldo}.", "success")
+    flash(
+        f"Abono guardado. Saldo de {clienta['nombre']}: "
+        f"{_texto_saldo(clienta['id'])}.",
+        "success",
+    )
     return redirect(url_for("clientas.lista"))
+
+
+@abonos_bp.route("/<int:abono_id>/editar", methods=["GET", "POST"])
+def editar(abono_id):
+    abono = obtener_abono(abono_id)
+    if abono is None:
+        abort(404)
+
+    if request.method == "GET":
+        datos = {
+            "monto": str(abono["monto"]),
+            "fecha": abono["fecha"].isoformat(),
+            "descripcion": abono["descripcion"] or "",
+        }
+        return _formulario_edicion([], datos, abono)
+
+    datos, valores, errores = leer_abono(request.form, date.today())
+    if errores:
+        return _formulario_edicion(errores, datos, abono)
+
+    actualizar_abono(
+        abono_id, valores["monto"], valores["fecha"], valores["descripcion"]
+    )
+    flash(
+        f"Abono actualizado. Saldo de {abono['clienta']}: "
+        f"{_texto_saldo(abono['clienta_id'])}.",
+        "success",
+    )
+    return redirect(url_for("clientas.detalle", clienta_id=abono["clienta_id"]))
