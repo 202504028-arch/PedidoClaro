@@ -22,7 +22,7 @@ E-12 | Dije que la historia 3.2 era el issue #19 sin verificarlo en GitHub; era 
 | E-13 | Pediste que «+ Pedido» abriera la pantalla de producto (P5). Dejé una pantalla de pedido con bloques y solo le añadí P5 como ventana: terminaron siendo más pantallas. | No confirmé con un boceto cómo se vería el flujo completo antes de programarlo. | Si el usuario describe una pantalla, dibujar el flujo completo y pedir aprobación antes de programar. |
 | E-14 | En la 6.2 te di dos cambios sueltos por número de línea en una consulta SQL casi idéntica, y uno terminó en el lugar del otro. | Pedí editar dos fragmentos parecidos en vez de dar la función completa. | Cuando los fragmentos se parezcan, dar la función completa; los cambios sueltos solo para una línea única. |
 | E-14 | Di dos ediciones de SQL casi iguales por número de línea y una terminó en el lugar de la otra | Cuando los fragmentos se parecen, dar la función completa para reemplazarla entera |
-## Antes de empezar una historia
+| E-15 | Pegué código en el archivo equivocado (validacion_abono.py en vez de abonos.py) y un archivo editado sin guardar (detalle.html), por lo que los cambios no se veían | Al dar código, decir siempre el archivo en un bloque propio y pedir grep -c para comprobar que el cambio quedó; y activar Auto Save en VS Code |
 
 1. Releer **todos** sus criterios de aceptación, uno por uno.
 2. Por cada criterio, anotar qué pantalla, tabla y columna necesita, y comprobar que existe o que está en una historia anterior.
