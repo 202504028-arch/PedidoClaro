@@ -1,15 +1,13 @@
 from datetime import date
-from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from models.abonos import crear_abono
 from models.clientas import listar_clientas, obtener_clienta
 from models.pedidos import saldo_clienta
+from routes.validacion_abono import leer_abono
 
 abonos_bp = Blueprint("abonos", __name__, url_prefix="/abonos")
-
-MONTO_MAXIMO = Decimal("99999999.99")
 
 
 def _entero(texto):
@@ -41,55 +39,22 @@ def nuevo():
         return _formulario([], datos)
 
     clienta_texto = request.form.get("clienta_id", "").strip()
-    monto_texto = request.form.get("monto", "").strip().replace(",", ".")
-    fecha_texto = request.form.get("fecha", "").strip()
-    descripcion = request.form.get("descripcion", "").strip()
+    datos, valores, errores_abono = leer_abono(request.form, hoy)
+    datos["clienta_id"] = clienta_texto
 
-    datos = {
-        "clienta_id": clienta_texto,
-        "monto": request.form.get("monto", "").strip(),
-        "fecha": fecha_texto,
-        "descripcion": descripcion,
-    }
     errores = []
-
     clienta_id = _entero(clienta_texto)
     clienta = obtener_clienta(clienta_id) if clienta_id else None
     if clienta is None:
         errores.append("Elige una clienta de la lista.")
-
-    monto = None
-    if not monto_texto:
-        errores.append("El monto es obligatorio.")
-    else:
-        try:
-            monto = Decimal(monto_texto)
-        except InvalidOperation:
-            errores.append("El monto debe ser un número, por ejemplo 500 o 250.50.")
-        else:
-            if not monto.is_finite() or monto <= 0:
-                errores.append("El monto debe ser mayor que 0.")
-            elif monto > MONTO_MAXIMO:
-                errores.append("El monto es demasiado grande.")
-            elif monto != monto.quantize(Decimal("0.01")):
-                errores.append("El monto acepta máximo dos decimales.")
-
-    fecha = None
-    try:
-        fecha = date.fromisoformat(fecha_texto)
-    except ValueError:
-        errores.append("La fecha es obligatoria y debe ser válida.")
-    else:
-        if fecha > hoy:
-            errores.append("La fecha del abono no puede ser futura.")
-
-    if len(descripcion) > 200:
-        errores.append("La descripción no puede pasar de 200 caracteres.")
+    errores += errores_abono
 
     if errores:
         return _formulario(errores, datos)
 
-    crear_abono(clienta["id"], monto, fecha, descripcion or None)
+    crear_abono(
+        clienta["id"], valores["monto"], valores["fecha"], valores["descripcion"]
+    )
 
     saldo = saldo_clienta(clienta["id"])
     if saldo < 0:
