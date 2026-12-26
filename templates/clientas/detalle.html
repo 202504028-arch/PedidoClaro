@@ -66,16 +66,40 @@
 {% if abonos %}
 <ul class="list-group mb-4">
   {% for a in abonos %}
-  <li class="list-group-item d-flex justify-content-between">
-    <span>
-      {{ a.fecha.strftime('%d/%m/%Y') }}<br>
-      <small class="text-muted">{{ a.descripcion or '' }}</small>
-    </span>
-    <strong>${{ '%.2f'|format(a.monto) }}</strong>
+  <li class="list-group-item">
+    <div class="d-flex justify-content-between">
+      <span>
+        {{ a.fecha.strftime('%d/%m/%Y') }}<br>
+        <small class="text-muted">{{ a.descripcion or '' }}</small>
+      </span>
+      <strong>${{ '%.2f'|format(a.monto) }}</strong>
+    </div>
+    <div class="d-flex gap-2 mt-2">
+      <a class="btn btn-outline-dark btn-sm" href="{{ url_for('abonos.editar', abono_id=a.id) }}">Editar</a>
+      <button type="button" class="btn btn-outline-danger btn-sm boton-eliminar"
+              data-url="{{ url_for('abonos.eliminar', abono_id=a.id) }}"
+              data-monto="${{ '%.2f'|format(a.monto) }}"
+              data-fecha="{{ a.fecha.strftime('%d/%m/%Y') }}">Eliminar</button>
+    </div>
   </li>
   {% endfor %}
 </ul>
+
+<dialog id="confirmar-eliminar" class="rounded border p-3" style="max-width: 340px; width: 90%;">
+  <h2 class="h5">¿Eliminar este abono?</h2>
+  <p>Abono de <strong id="eliminar-monto"></strong> del <span id="eliminar-fecha"></span>.
+     Esta acción no se puede deshacer y el saldo pendiente subirá.</p>
+  <form method="post" id="form-eliminar">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-danger w-100 mb-2">Sí, eliminar</button>
+    <button type="button" id="cancelar-eliminar" class="btn btn-outline-secondary w-100">Cancelar</button>
+  </form>
+</dialog>
 {% else %}
 <p class="text-muted">Esta clienta aún no tiene abonos.</p>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/confirmar_abono.js') }}"></script>
 {% endblock %}
