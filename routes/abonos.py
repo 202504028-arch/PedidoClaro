@@ -4,7 +4,9 @@ from flask import (
     Blueprint, abort, flash, redirect, render_template, request, url_for,
 )
 
-from models.abonos import actualizar_abono, crear_abono, obtener_abono
+from models.abonos import (
+    actualizar_abono, crear_abono, eliminar_abono, obtener_abono,
+)
 from models.clientas import listar_clientas, obtener_clienta
 from models.pedidos import saldo_clienta
 from routes.validacion_abono import leer_abono
@@ -106,6 +108,20 @@ def editar(abono_id):
     )
     flash(
         f"Abono actualizado. Saldo de {abono['clienta']}: "
+        f"{_texto_saldo(abono['clienta_id'])}.",
+        "success",
+    )
+    return redirect(url_for("clientas.detalle", clienta_id=abono["clienta_id"]))
+
+@abonos_bp.route("/<int:abono_id>/eliminar", methods=["POST"])
+def eliminar(abono_id):
+    abono = obtener_abono(abono_id)
+    if abono is None:
+        abort(404)
+
+    eliminar_abono(abono_id)
+    flash(
+        f"Abono eliminado. Saldo de {abono['clienta']}: "
         f"{_texto_saldo(abono['clienta_id'])}.",
         "success",
     )
