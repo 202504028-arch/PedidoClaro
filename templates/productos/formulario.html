@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block titulo %}Nuevo producto · PedidoClaro{% endblock %}
+{% block titulo %}{% if editando %}Editar producto{% else %}Nuevo producto{% endif %} · PedidoClaro{% endblock %}
 {% block contenido %}
-<h1 class="h4 mb-3">Nuevo producto</h1>
+<h1 class="h4 mb-3">{% if editando %}Editar producto{% else %}Nuevo producto{% endif %}</h1>
 
 {% if errores %}
 <div class="alert alert-danger">
@@ -21,6 +21,8 @@
 
   {% if aviso %}
   <button type="submit" name="confirmar" value="1" class="btn btn-warning">Guardar de todos modos</button>
+  {% elif editando %}
+  <button type="submit" class="btn btn-primary">Guardar cambios</button>
   {% else %}
   <button type="submit" class="btn btn-primary">Guardar</button>
   {% endif %}
