@@ -9,9 +9,13 @@
 {% if not productos %}
 <p class="text-muted">Aún no hay productos registrados.</p>
 {% else %}
-<ul class="list-group">
+<input type="search" id="buscador" class="form-control mb-3"
+       placeholder="Buscar por nombre, marca, código o página" autocomplete="off">
+
+<ul class="list-group" id="lista-productos">
   {% for p in productos %}
-  <li class="list-group-item d-flex justify-content-between align-items-center">
+  <li class="list-group-item d-flex justify-content-between align-items-center"
+      data-busqueda="{{ p.etiqueta }} {{ p.marca }} {{ p.codigo or '' }} {{ p.pagina_catalogo or '' }}">
     <span>
       {{ p.etiqueta }}
       <small class="text-muted d-block">
@@ -25,5 +29,12 @@
   </li>
   {% endfor %}
 </ul>
+<p id="sin-resultados" class="text-muted d-none">Ningún producto coincide con la búsqueda.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if productos %}
+<script src="{{ url_for('static', filename='js/buscar_productos.js') }}"></script>
 {% endif %}
 {% endblock %}
