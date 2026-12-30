@@ -44,7 +44,8 @@ CREATE TABLE detalle_pedido (
   precio_unitario DECIMAL(10,2) NOT NULL,
   CONSTRAINT chk_detalle_cantidad CHECK (cantidad > 0),
   CONSTRAINT chk_detalle_precio CHECK (precio_unitario > 0),
-  FOREIGN KEY (pedido_id) REFERENCES pedido(id),
+  CONSTRAINT fk_detalle_pedido_pedido
+    FOREIGN KEY (pedido_id) REFERENCES pedido(id) ON DELETE CASCADE,
   FOREIGN KEY (producto_id) REFERENCES producto(id)
 );
 
