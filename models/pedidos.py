@@ -157,3 +157,30 @@ def cambiar_entregado(pedido_id, entregado):
         return pedido
     finally:
         conn.close()
+
+
+
+def eliminar_pedido(pedido_id):
+    """Elimina un pedido; sus líneas se borran solas (ON DELETE CASCADE).
+
+    Devuelve un diccionario con el id y el nombre de la clienta del pedido,
+    o None si el pedido no existe.
+    """
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT p.clienta_id, c.nombre AS clienta "
+            "FROM pedido p JOIN clienta c ON c.id = p.clienta_id "
+            "WHERE p.id = %s",
+            (pedido_id,),
+        )
+        pedido = cursor.fetchone()
+        if pedido is None:
+            return None
+
+        cursor.execute("DELETE FROM pedido WHERE id = %s", (pedido_id,))
+        conn.commit()
+        return pedido
+    finally:
+        conn.close()
