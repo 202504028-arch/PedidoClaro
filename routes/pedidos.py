@@ -3,7 +3,7 @@ from datetime import date
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from models.clientas import obtener_clienta
-from models.pedidos import cambiar_entregado, crear_pedido, saldo_clienta
+from models.pedidos import cambiar_entregado, crear_pedido, eliminar_pedido, saldo_clienta
 from models.productos import crear_producto, existe_producto
 from routes.validacion_producto import (
     CATEGORIAS,
@@ -121,3 +121,18 @@ def entregado(pedido_id):
     if request.form.get("volver") == "clienta":
         return redirect(url_for("clientas.detalle", clienta_id=pedido["clienta_id"]))
     return redirect(url_for("entregas.lista"))
+
+
+
+@pedidos_bp.route("/<int:pedido_id>/eliminar", methods=["POST"])
+def eliminar(pedido_id):
+    pedido = eliminar_pedido(pedido_id)
+    if pedido is None:
+        abort(404)
+
+    saldo = saldo_clienta(pedido["clienta_id"])
+    flash(
+        f"Pedido eliminado. Saldo de {pedido['clienta']}: ${saldo:.2f}.",
+        "success",
+    )
+    return redirect(url_for("clientas.detalle", clienta_id=pedido["clienta_id"]))
